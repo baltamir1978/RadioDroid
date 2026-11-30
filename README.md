@@ -1,12 +1,21 @@
-# RadioDroid
+<p align="center"><img src="docs/icono.png" width="96" alt="Icono de FMDroid"></p>
 
-En el móvil se llama **FMDroid**. Radio por internet con letra sincronizada, widgets y Android Auto.
+<h1 align="center">FMDroid</h1>
 
-Versión para Android de [RadioApp](https://github.com/baltamir1978/RadioApp), la app de iOS. No es un port:
-se escribe desde cero, con la app original como especificación.
+<p align="center"><b>Radio por internet con letra sincronizada, reconocimiento de canciones, widgets y Android Auto</b></p>
 
-**Estado: 0.3.11** (22-nov-2026): radios y aspecto probados en el móvil; Android Auto, Shazam y
-lo último, todavía no. Ver `CLAUDE.md`.
+<p align="center"><img alt="versión: 0.3.12" src="https://img.shields.io/badge/versi%C3%B3n-0.3.12-2E7D32"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+
+<p align="center">
+  <img src="docs/capturas/fmdroid-emisoras.webp" width="220" alt="Mis emisoras">
+  <img src="docs/capturas/fmdroid-directo.webp" width="220" alt="Reproductor en directo">
+</p>
+
+Es la versión para Android de [RadioApp](https://github.com/baltamir1978/RadioApp), la app de iOS. No es un port: se escribe desde cero, con la app original como especificación. Se reparte por Google Play (prueba interna) y como APK firmado.
+
+## Descargar
+
+El APK firmado de la última versión está en **[Releases](../../releases/latest)**: se descarga y se abre en el móvil.
 
 ## Qué hace
 
