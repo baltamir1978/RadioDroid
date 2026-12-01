@@ -13,6 +13,8 @@ instalados. Si no están, el resto de la app no debe notarlo.
 
 ## Estado (28-nov-2026)
 
+**Probada en el móvil (1-dic-2026):** Bruno da por buena también la 0.3.12 (emisoras con `.pls`/`.m3u`); no queda nada «sin probar».
+
 **0.3.12 (28-nov-2026): emisoras propias con enlaces `.pls` y `.m3u`.** Lo pidió Bruno. Muchas webs dan una lista (texto con la dirección dentro) y ExoPlayer no la abre. Al guardar una emisora propia cuya dirección acaba en `.pls` o `.m3u` (no `.m3u8`, que es HLS y ya sonaba), el diálogo lee la lista («Leyendo la lista…») y guarda la primera dirección http(s) de dentro; si no hay, lo dice en el campo y no guarda. Se resuelve al guardar y no al sonar para que la medida de la cuña, la memoria por emisora y Android Auto vean siempre la dirección del sonido. Lector puro en `core/Playlists.kt` (PLS por orden de `FileN`, M3U sin comentarios, con `PlaylistsTest`), descarga en `net/Services.kt` (`PlaylistResolver`: hasta 64 KB, sigue hasta tres listas encadenadas). Probado en el emulador con la release: `somafm.com/groovesalad.pls` se guarda como `ice6.somafm.com/groovesalad-128-mp3` y suena con títulos. Sin probar en el móvil. En Play (prueba interna) y APK en `~/Documentos/Software/FMDroid-0.3.12.apk`.
 
 **26-nov-2026: también por Google Play** (prueba interna, sólo Bruno), con la misma clave de
