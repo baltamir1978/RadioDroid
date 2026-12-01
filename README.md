@@ -36,6 +36,7 @@ El APK firmado de la última versión está en **[Releases](../../releases/lates
 - **Historial** con favoritas (también con el corazón del reproductor, de la notificación y de Android Auto), «borrar para siempre» para los eslóganes, y búsqueda en YouTube.
 - **Widgets**: Emisora, Letra (pequeño y mediano) y accesos a Emisoras.
 - Plegable abierto o tableta: reproductor y letra lado a lado.
+- **Modo escritorio** (pantallas grandes y ventanas): riel de navegación y contenido centrado, sin recrearse al cambiar el tamaño de la ventana.
 - Accesos directos y enlaces `radiodroid://play?u=<url>&n=<nombre>`. Una emisora que no está en
   «Mis Emisoras» pregunta antes de sonar, y otras apps sólo pueden poner las de tu lista.
 - **De viva voz** («pon Radio 3» al asistente o en Android Auto): suena la emisora que mejor casa.
