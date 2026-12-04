@@ -13,7 +13,7 @@ instalados. Si no están, el resto de la app no debe notarlo.
 
 ## Estado (4-dic-2026)
 
-**0.3.13 (4-dic-2026; sin probar en el móvil): títulos sin las marcas del programa de emisión.** Bruno, con una foto del coche: en
+**0.3.13 (4-dic-2026, en Play —prueba interna—; sin probar en el móvil): títulos sin las marcas del programa de emisión.** Bruno, con una foto del coche: en
 Cassette FM salía «Sabor De Amor~0,32-3,34» y no había carátula. La emisora pega al título «~entrada-cierre» (segundos, con coma
 decimal) de su programa de emisión; con eso iTunes no encontraba nada y tampoco se podía ver que manda «Título - Artista».
 `Titles.stripCueMarks` quita «~» seguido de cifras (y «-cifras») antes de partir el título; un «~» que no va con cifras se queda.
