@@ -136,4 +136,14 @@ class LrcTest {
         assertNotNull(best)
         assertEquals("sí", Lrc.fromHit(best!!)!!.synced.single().text)
     }
+
+    @Test fun cueMarksAreNotPartOfTheTitle() {
+        // Cassette FM: «Título~entrada-cierre - Artista» (luego se ve que va al revés con iTunes).
+        assertEquals(StreamTitle("Danza Invisible", "Sabor De Amor"), Titles.parse("Sabor De Amor~0,32-3,34 - Danza Invisible"))
+        assertEquals(StreamTitle("Sabor De Amor", null), Titles.parse("Sabor De Amor~0,32"))
+        // Sin « - » el «-» de las marcas no parte el título.
+        assertEquals(StreamTitle("Song", "Artist"), Titles.parse("Artist-Song~1,5-3,40"))
+        // Un «~» que no es una marca se queda.
+        assertEquals(StreamTitle("~Hola~", "Artista"), Titles.parse("Artista - ~Hola~"))
+    }
 }

@@ -11,7 +11,13 @@ Tiene que funcionar en **GrapheneOS**, sin Google Play. Todo lo de esta app func
 **Android Auto**, que en GrapheneOS necesita Google Play aislado y la app de Android Auto
 instalados. Si no están, el resto de la app no debe notarlo.
 
-## Estado (28-nov-2026)
+## Estado (4-dic-2026)
+
+**0.3.13 (4-dic-2026; sin probar en el móvil): títulos sin las marcas del programa de emisión.** Bruno, con una foto del coche: en
+Cassette FM salía «Sabor De Amor~0,32-3,34» y no había carátula. La emisora pega al título «~entrada-cierre» (segundos, con coma
+decimal) de su programa de emisión; con eso iTunes no encontraba nada y tampoco se podía ver que manda «Título - Artista».
+`Titles.stripCueMarks` quita «~» seguido de cifras (y «-cifras») antes de partir el título; un «~» que no va con cifras se queda.
+Con prueba (`cueMarksAreNotPartOfTheTitle`). LinRadio (`titles.py`, sólo en GitHub) sigue sin ello.
 
 **Probada en el móvil (1-dic-2026):** Bruno da por buena también la 0.3.12 (emisoras con `.pls`/`.m3u`); no queda nada «sin probar».
 

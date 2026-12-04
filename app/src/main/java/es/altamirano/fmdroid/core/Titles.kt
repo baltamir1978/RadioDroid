@@ -63,9 +63,18 @@ object Titles {
         }
     }
 
+    /**
+     * Marcas del programa de emisión pegadas al título: Cassette FM manda «Sabor De Amor~0,32-3,34 -
+     * Danza Invisible» (segundos de entrada y de cierre, con coma decimal). Con ellas la carátula no
+     * se encontraba (Bruno, 4-dic-2026). Sólo «~» seguido de cifras, para no tocar un «~» de verdad.
+     */
+    private val cueMarks = Regex("""\s*~\s*\d[\d.,:]*(?:\s*-\s*\d[\d.,:]*)*(?=\s|$)""")
+
+    fun stripCueMarks(s: String): String = cueMarks.replace(s, "")
+
     /** El título ICY como canción, o null si no lo es (un código, el nombre de la emisora). */
     fun parse(raw: String, station: String = ""): StreamTitle? {
-        val cleaned = decodeEntities(raw).trim()
+        val cleaned = stripCueMarks(decodeEntities(raw)).trim()
         if (!isMeaningful(cleaned)) return null
         // Primero « - »: un «-» a secas partiría en dos nombres como «M-Clan».
         val sep = if (" - " in cleaned) " - " else "-"

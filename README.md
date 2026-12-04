@@ -4,7 +4,7 @@
 
 <p align="center"><b>Radio por internet con letra sincronizada, reconocimiento de canciones, widgets y Android Auto</b></p>
 
-<p align="center"><img alt="versión: 0.3.12" src="https://img.shields.io/badge/versi%C3%B3n-0.3.12-2E7D32"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+<p align="center"><img alt="versión: 0.3.13" src="https://img.shields.io/badge/versi%C3%B3n-0.3.13-2E7D32"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
 
 <p align="center">
   <img src="docs/capturas/fmdroid-emisoras.webp" width="220" alt="Mis emisoras">
