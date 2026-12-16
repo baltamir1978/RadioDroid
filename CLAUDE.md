@@ -13,7 +13,7 @@ instalados. Si no están, el resto de la app no debe notarlo.
 
 ## Estado (16-dic-2026)
 
-**0.3.14 (16-dic-2026; sin probar en el móvil ni en el coche): Shazam en el coche para las emisoras sin títulos.** Bruno: en Kiss FM, que
+**0.3.14 (16-dic-2026, en Play —prueba interna— el mismo día; sin probar en el móvil ni en el coche): Shazam en el coche para las emisoras sin títulos.** Bruno: en Kiss FM, que
 no manda artista ni título, en el coche no reconocía solo ni había botón para reconocer; que saliera el botón o que reconociera cada 30 s o
 1 min para poner la carátula.
 - **Se identifica también en segundo plano** cuando lo que suena sólo lo puede decir Shazam (`NowPlaying.shazamOnly`: sin canción, o la
