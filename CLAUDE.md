@@ -21,8 +21,8 @@ no manda artista ni título, en el coche no reconocía solo ni había botón par
 - Con una canción de Shazam, **se vuelve a preguntar cada minuto** (`SHAZAM_ONLY_REFRESH`) para ver si cambió; sin respuesta (anuncios,
   locutor), los reintentos no pasan de un minuto (antes, hasta 5).
 - **Botón «Identificar canción» en Android Auto y en la notificación** (`ACTION_IDENTIFY`, icono `ic_identify`, la onda de la app), junto al corazón.
-- Comprobado en el emulador con la release y Kiss FM de verdad: la sesión publica la acción «Identify song»; con la app en segundo plano
-  (ver más abajo).
+- Comprobado en el emulador con la release y Kiss FM de verdad: la sesión publica la acción «Identify song», y con la app en segundo plano
+  pasó sola de «Release Me» (Agnes) a «One Night In Bangkok» (Murray Head) al cambiar la canción.
 - **Bruno, el mismo día: a veces, al abrir FMDroid en Android Auto, la pantalla hace como que se abre y no llega a abrirse hasta que toca
   el móvil.** Sin causa encontrada en el código (raíz, hijos y reanudación responden al momento, sin esperas). Lo más probable es la
   batería del sistema (app en «Restringida» o en suspensión, que no deja arrancar el servicio en segundo plano hasta que se toca el móvil).
