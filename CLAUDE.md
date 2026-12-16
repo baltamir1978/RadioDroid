@@ -11,7 +11,21 @@ Tiene que funcionar en **GrapheneOS**, sin Google Play. Todo lo de esta app func
 **Android Auto**, que en GrapheneOS necesita Google Play aislado y la app de Android Auto
 instalados. Si no están, el resto de la app no debe notarlo.
 
-## Estado (4-dic-2026)
+## Estado (16-dic-2026)
+
+**0.3.14 (16-dic-2026; sin probar en el móvil ni en el coche): Shazam en el coche para las emisoras sin títulos.** Bruno: en Kiss FM, que
+no manda artista ni título, en el coche no reconocía solo ni había botón para reconocer; que saliera el botón o que reconociera cada 30 s o
+1 min para poner la carátula.
+- **Se identifica también en segundo plano** cuando lo que suena sólo lo puede decir Shazam (`NowPlaying.shazamOnly`: sin canción, o la
+  canción la puso Shazam). Con títulos de la emisora sigue siendo sólo con la app a la vista. Una consulta son unos KB al lado del stream.
+- Con una canción de Shazam, **se vuelve a preguntar cada minuto** (`SHAZAM_ONLY_REFRESH`) para ver si cambió; sin respuesta (anuncios,
+  locutor), los reintentos no pasan de un minuto (antes, hasta 5).
+- **Botón «Identificar canción» en Android Auto y en la notificación** (`ACTION_IDENTIFY`, icono `ic_identify`, la onda de la app), junto al corazón.
+- Comprobado en el emulador con la release y Kiss FM de verdad: la sesión publica la acción «Identify song»; con la app en segundo plano
+  (ver más abajo).
+- **Bruno, el mismo día: a veces, al abrir FMDroid en Android Auto, la pantalla hace como que se abre y no llega a abrirse hasta que toca
+  el móvil.** Sin causa encontrada en el código (raíz, hijos y reanudación responden al momento, sin esperas). Lo más probable es la
+  batería del sistema (app en «Restringida» o en suspensión, que no deja arrancar el servicio en segundo plano hasta que se toca el móvil).
 
 **0.3.13 (4-dic-2026, en Play —prueba interna—; sin probar en el móvil): títulos sin las marcas del programa de emisión.** Bruno, con una foto del coche: en
 Cassette FM salía «Sabor De Amor~0,32-3,34» y no había carátula. La emisora pega al título «~entrada-cierre» (segundos, con coma

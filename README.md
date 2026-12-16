@@ -29,7 +29,8 @@ El APK firmado de la última versión está en **[Releases](../../releases/lates
   ondulada dice por dónde va la canción.
 - **Reconoce lo que suena con Shazam**, sin cuenta ni ShazamKit: sitúa la letra al segundo,
   aprende cuánto tarda cada emisora en cambiar el título y nombra las canciones de las emisoras
-  que no lo dicen. Usa la misma petición que la app de Shazam, que no es pública: si cambia,
+  que no lo dicen (en éstas, cada minuto y también con la app cerrada, para que el coche tenga
+  título y carátula). Botón «Identificar canción» también en Android Auto y en la notificación. Usa la misma petición que la app de Shazam, que no es pública: si cambia,
   deja de reconocer y lo demás sigue igual.
 - **Aguanta los cortes de red** (pensada para 5G en movimiento): reconecta sola.
 - Si se van el coche o los auriculares, **calla**; tras una llamada, **sigue sola**.

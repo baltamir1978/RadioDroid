@@ -95,6 +95,8 @@ private const val CLIP_SECONDS = 12.0
 private const val MIN_CLIP_SECONDS = 8.0
 /** Sin título de la emisora durante esto, se pregunta a Shazam qué suena. */
 private const val NO_TITLE_SECONDS = 20.0
+/** Emisora sin títulos: con una canción de Shazam, se vuelve a preguntar cada tanto (y sin respuesta, como mucho a este ritmo). */
+private const val SHAZAM_ONLY_REFRESH = 60.0
 /** Intentos por canción para situarla; luego sólo la comprobación de título que se queda. */
 private const val PLACE_ATTEMPTS = 2
 
@@ -118,8 +120,10 @@ class NowPlaying(
     var tap: AudioTap? = null
 
     /**
-     * La app está a la vista. Sólo entonces se identifica solo, por los datos móviles (como en
-     * RadioApp); el botón funciona siempre.
+     * La app está a la vista. Sólo entonces se identifica solo si la emisora manda títulos, por los
+     * datos móviles (como en RadioApp). Si no los manda, se identifica también en segundo plano (el
+     * coche): es la única manera de saber qué suena, y una consulta son unos KB al lado del stream.
+     * El botón funciona siempre.
      */
     @Volatile var foreground = false
 
@@ -135,6 +139,7 @@ class NowPlaying(
     private var retryAfter = 0.0
     private var misses = 0
     private var noTitleSince: Double? = null
+    private var lastMatchAt = 0.0                 // cuándo respondió Shazam por última vez
     private var identifyJob: Job? = null
 
     init {
@@ -170,6 +175,7 @@ class NowPlaying(
         noTitleSince = null
         retryAfter = 0.0
         misses = 0
+        lastMatchAt = 0.0
         _state.update {
             NowState(station = station, connection = it.connection,
                 clock = SongClock(offset = memory.lyricsOffset(station.streamURL)))
@@ -263,7 +269,8 @@ class NowPlaying(
     private fun wantsAutoIdentify(): Boolean {
         val s = _state.value
         val tap = tap ?: return false
-        if (!foreground || s.connection != Connection.PLAYING) return false
+        if (s.connection != Connection.PLAYING) return false
+        if (!foreground && !shazamOnly(s)) return false
         if (identifyJob?.isActive == true) return false
         val now = streamNow()
         if (now < retryAfter || tap.seconds < CLIP_SECONDS) return false
@@ -274,6 +281,8 @@ class NowPlaying(
             val since = noTitleSince ?: now.also { noTitleSince = it }
             return now - since >= NO_TITLE_SECONDS
         }
+        // Sin títulos de la emisora, lo que suena lo dice Shazam: preguntar cada minuto para ver si cambió.
+        if (song.fromShazam && now - lastMatchAt >= SHAZAM_ONLY_REFRESH) return true
         // Situar la canción: con 12 s de audio desde que cambió el título (antes es la anterior).
         if (!placed && attempts < PLACE_ATTEMPTS) {
             val from = if (titleWasChange) titleHeardAt ?: now else now - CLIP_SECONDS
@@ -284,6 +293,9 @@ class NowPlaying(
         val deadline = s.clock.staleDeadline(duration) ?: return false
         return now > deadline
     }
+
+    /** Lo que suena no lo dice la emisora (no manda títulos, o va un eslogan): sólo Shazam lo sabe. */
+    private fun shazamOnly(s: NowState) = s.song == null || s.song.fromShazam
 
     /** El botón «Identificar canción». */
     fun identifyNow() = identify(manual = true)
@@ -326,16 +338,21 @@ class NowPlaying(
 
     private fun fail(manual: Boolean) = missed(manual, R.string.no_match_found)
 
-    /** Sin respuesta: se espera cada vez más (30 s, 1, 2, 4 min, hasta 5) antes de volver a preguntar. */
+    /**
+     * Sin respuesta: se espera cada vez más (30 s, 1, 2, 4 min, hasta 5) antes de volver a preguntar;
+     * en una emisora sin títulos, como mucho un minuto (tras los anuncios vuelve la música).
+     */
     private fun missed(manual: Boolean, message: Int) {
         misses++
-        retryAfter = streamNow() + minOf(30.0 * (1 shl (misses - 1).coerceAtMost(4)), 300.0)
+        val cap = if (shazamOnly(_state.value)) SHAZAM_ONLY_REFRESH else 300.0
+        retryAfter = streamNow() + minOf(30.0 * (1 shl (misses - 1).coerceAtMost(4)), cap)
         if (manual) _state.update { it.copy(identifyMessage = message) }
     }
 
     private fun matched(m: ShazamOutcome.Match, sampleStart: Double, station: Station) {
         misses = 0
         retryAfter = 0.0
+        lastMatchAt = streamNow()
         val songStart = sampleStart - m.offset
         val current = _state.value.song
         val same = current != null && (Titles.sameSong(current.track, m.title) ||

@@ -57,6 +57,7 @@ private const val STATIONS = "stations"
 private const val EXTRA_NAME = "fm.name"
 private const val EXTRA_LOGO = "fm.logo"
 private const val ACTION_FAVORITE = "fm.favorite"
+private const val ACTION_IDENTIFY = "fm.identify"
 internal const val PREFS = "player"
 internal const val LAST_STATION = "last_station"
 
@@ -210,7 +211,7 @@ class RadioService : MediaLibraryService() {
         scope.launch {
             combine(now.state.map { it.song?.historyId }.distinctUntilChanged(), fm.history.songs) { id, songs ->
                 id?.let { songs.firstOrNull { s -> s.id == it }?.favorite }
-            }.distinctUntilChanged().collect { session.setMediaButtonPreferences(favoriteButtons(it)) }
+            }.distinctUntilChanged().collect { session.setMediaButtonPreferences(favoriteButtons(it) + identifyButton) }
         }
         // El coche ve la lista de emisoras al día.
         scope.launch {
@@ -220,6 +221,16 @@ class RadioService : MediaLibraryService() {
     }
 
     private val favoriteCommand = SessionCommand(ACTION_FAVORITE, Bundle.EMPTY)
+    private val identifyCommand = SessionCommand(ACTION_IDENTIFY, Bundle.EMPTY)
+
+    /** «Identificar canción» (Shazam) en el coche y en la notificación, como el botón de la onda de la app. */
+    private val identifyButton by lazy {
+        CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+            .setCustomIconResId(R.drawable.ic_identify)
+            .setDisplayName(getString(R.string.identify_song))
+            .setSessionCommand(identifyCommand)
+            .build()
+    }
 
     /** El botón del corazón ([favorite] null: no hay canción que marcar, no hay botón). */
     private fun favoriteButtons(favorite: Boolean?): List<CommandButton> {
@@ -437,7 +448,7 @@ class RadioService : MediaLibraryService() {
             val result = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
             if (controller.packageName != packageName && !controller.isTrusted) return result.build()
             result.setAvailableSessionCommands(
-                MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(favoriteCommand).build())
+                MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(favoriteCommand).add(identifyCommand).build())
             // Lo que ven el sistema y el coche sale de este controlador. Sin `GET_TIMELINE` no se
             // publica una «cola» de un solo elemento: en la radio no la hay, y Android Auto le
             // ponía su botón de cola donde ahora va el corazón.
@@ -449,8 +460,11 @@ class RadioService : MediaLibraryService() {
         override fun onCustomCommand(
             session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle,
         ): ListenableFuture<SessionResult> {
-            if (customCommand.customAction != ACTION_FAVORITE) return super.onCustomCommand(session, controller, customCommand, args)
-            now.state.value.song?.historyId?.let { fm.history.toggleFavorite(it) }
+            when (customCommand.customAction) {
+                ACTION_FAVORITE -> now.state.value.song?.historyId?.let { fm.history.toggleFavorite(it) }
+                ACTION_IDENTIFY -> now.identifyNow()
+                else -> return super.onCustomCommand(session, controller, customCommand, args)
+            }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
 
