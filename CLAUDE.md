@@ -11,7 +11,17 @@ Tiene que funcionar en **GrapheneOS**, sin Google Play. Todo lo de esta app func
 **Android Auto**, que en GrapheneOS necesita Google Play aislado y la app de Android Auto
 instalados. Si no están, el resto de la app no debe notarlo.
 
-## Estado (16-dic-2026)
+## Estado (20-dic-2026)
+
+**0.3.15 (20-dic-2026; sin probar en el móvil ni en el coche): arreglos de la revisión general del código.**
+- **Vistas previas de los widgets: en el selector del launcher salían en blanco porque sólo tenían el hueco de «cargando». Cada widget da ahora un `providePreview` con datos de ejemplo y `publishWidgetPreviews` lo registra con `setWidgetPreviews` (Android 15 o posterior; una vez por versión, y lo que el sistema no admita por su límite se reintenta en otro arranque).** La de «Emisoras» usa las emisoras de quien lo mira si ya están cargadas.
+- **Emisoras sin títulos**: si Shazam deja de reconocer (anuncios, locutor) dos veces seguidas, o una vez con la canción ya pasada de su duración, la canción que nombró se quita (`NowPlaying.missed` → `clearShazamSong`). Antes se quedaba puesta todos los anuncios. Un fallo de red no cuenta.
+- **El ajuste − / + de la letra ya no vuelve a ±0 cada minuto** en esas emisoras: sólo la primera vez que Shazam sitúa la canción (`matched`, `keepOffset`).
+- **Emisora que ya no existe** (HTTP 4xx, formato que no se entiende): tras 3 reintentos se pone en pausa y se dice con un aviso, en vez de «Reconectando…» para siempre (`RadioService.isPermanent`). Los cortes de red se siguen reintentando sin fin.
+- **Las emisoras de partida tienen un id fijo** (sale de su URL): con el id al azar, en una instalación nueva no se recordaba la última emisora hasta que la lista se guardaba.
+- `JsonFile.write` escribe siempre lo último pedido (dos escrituras seguidas podían cruzarse).
+- **Mis emisoras**: «Subir» y «Bajar» en el menú de la pulsación larga (`StationStore.move` existía sin interfaz) y se pregunta antes de quitar una emisora.
+- No hecho, queda como idea: temporizador de apagado, títulos ID3 en HLS, que `AudioTap` no remuestree cuando nadie va a preguntar a Shazam, y partir bien títulos como «Anti-Hero» cuando la emisora no pone espacios alrededor del guion.
 
 **0.3.14 (16-dic-2026, en Play —prueba interna— el mismo día; sin probar en el móvil ni en el coche): Shazam en el coche para las emisoras sin títulos.** Bruno: en Kiss FM, que
 no manda artista ni título, en el coche no reconocía solo ni había botón para reconocer; que saliera el botón o que reconociera cada 30 s o

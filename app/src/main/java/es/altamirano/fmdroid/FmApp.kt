@@ -39,6 +39,7 @@ class FmApp : Application() {
         tap = AudioTap(nowPlaying::streamNow).also { nowPlaying.tap = it }
         intros = Intros(scope, memory) { nowPlaying.foreground }
         widgets = WidgetFeed(this, scope, nowPlaying, stations).also { it.start() }
+        scope.launch { es.altamirano.fmdroid.widget.publishWidgetPreviews(this@FmApp) }
         scope.launch { stations.stations.collect { Shortcuts.publish(this@FmApp, it) } }
     }
 }

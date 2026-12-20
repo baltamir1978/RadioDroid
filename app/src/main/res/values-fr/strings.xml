@@ -79,4 +79,8 @@
     <string name="no_match_found">Aucune chanson trouvée</string>
     <string name="identify_failed">Impossible de joindre Shazam</string>
     <string name="identifying">Écoute…</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
+    <string name="delete_station_confirm">Retirer cette station de votre liste ?</string>
+    <string name="station_unreachable">Cette station ne peut pas être lue pour l\'instant</string>
 </resources>

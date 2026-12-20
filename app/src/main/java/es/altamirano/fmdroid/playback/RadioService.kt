@@ -98,6 +98,9 @@ fun Station.toRequestItem(): MediaItem = MediaItem.Builder()
     )
     .build()
 
+/** Reintentos ante un error que no es de red antes de rendirse. */
+private const val PERMANENT_RETRIES = 3
+
 @UnstableApi
 class RadioService : MediaLibraryService() {
     private lateinit var player: ExoPlayer
@@ -335,12 +338,36 @@ class RadioService : MediaLibraryService() {
             // Cortes de red (5G en movimiento, túneles): se reintenta sin fin mientras se quiera oír,
             // cada vez más espaciado, y en cuanto vuelva la red.
             if (!player.playWhenReady) return
+            // La emisora ya no existe o manda algo que no se entiende (404, formato raro): no es
+            // un corte de red y reintentar para siempre sólo deja «Reconectando…» fijo y gasta.
+            if (isPermanent(error) && retries >= PERMANENT_RETRIES) {
+                handler.removeCallbacks(retry)
+                retryPending = false
+                retries = 0
+                player.pause()
+                android.widget.Toast.makeText(this@RadioService, R.string.station_unreachable,
+                    android.widget.Toast.LENGTH_LONG).show()
+                updateConnection()
+                return
+            }
             val delay = (1000L shl retries.coerceAtMost(5)).coerceAtMost(30_000L)
             retries++
             retryPending = true
             handler.removeCallbacks(retry)
             handler.postDelayed(retry, delay)
             updateConnection()
+        }
+    }
+
+    private fun isPermanent(error: PlaybackException): Boolean {
+        val http = (error.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
+        if (http != null) return http in 400..499 && http != 408 && http != 429
+        return when (error.errorCode) {
+            PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> true
+            else -> false
         }
     }
 

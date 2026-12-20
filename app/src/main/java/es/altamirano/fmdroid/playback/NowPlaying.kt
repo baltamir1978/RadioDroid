@@ -99,6 +99,8 @@ private const val NO_TITLE_SECONDS = 20.0
 private const val SHAZAM_ONLY_REFRESH = 60.0
 /** Intentos por canción para situarla; luego sólo la comprobación de título que se queda. */
 private const val PLACE_ATTEMPTS = 2
+/** Veces seguidas sin reconocer nada para dar por acabada la canción que nombró Shazam. */
+private const val SHAZAM_GONE_MISSES = 2
 
 /**
  * Lo que está sonando y lo que se sabe de ello. Vive en el proceso y no en una pantalla, para
@@ -347,6 +349,21 @@ class NowPlaying(
         val cap = if (shazamOnly(_state.value)) SHAZAM_ONLY_REFRESH else 300.0
         retryAfter = streamNow() + minOf(30.0 * (1 shl (misses - 1).coerceAtMost(4)), cap)
         if (manual) _state.update { it.copy(identifyMessage = message) }
+        // Emisora sin títulos y Shazam ya no reconoce nada (anuncios, locutor): la canción que
+        // nombró dejó de sonar. A la segunda vez seguida, o a la primera si ya pasó su duración.
+        // Un fallo de red no cuenta: no dice nada de lo que suena.
+        val s = _state.value
+        if (message == R.string.no_match_found && s.song?.fromShazam == true) {
+            val over = s.songDuration?.let { d -> (s.clock.elapsed(streamNow()) ?: 0.0) > d } ?: false
+            if (misses >= SHAZAM_GONE_MISSES || over) clearShazamSong()
+        }
+    }
+
+    private fun clearShazamSong() {
+        job?.cancel()
+        resetSongTracking()
+        noTitleSince = streamNow()
+        _state.update { it.copy(song = null, lyrics = LyricsState.None) }
     }
 
     private fun matched(m: ShazamOutcome.Match, sampleStart: Double, station: Station) {
@@ -365,11 +382,15 @@ class NowPlaying(
             if (!current.fromShazam && titleWasChange && heard != null) {
                 memory.learnTitleLag(station.streamURL, heard - songStart)
             }
+            // La primera vez que Shazam sitúa la canción, el ajuste manual vuelve a ±0. Si ya la
+            // había situado (emisora sin títulos: se pregunta cada minuto), el ajuste que se haya
+            // hecho a mano es de esta canción y se respeta.
+            val keepOffset = placed
             placed = true
             _state.update {
                 it.copy(
-                    // Con Shazam situando la canción, el ajuste manual vuelve a ±0.
-                    clock = SongClock(startedAt = songStart, exact = true, offset = 0.0),
+                    clock = SongClock(startedAt = songStart, exact = true,
+                        offset = if (keepOffset) it.clock.offset else 0.0),
                     song = it.song?.copy(artworkUrl = it.song.artworkUrl ?: m.coverArt),
                 )
             }

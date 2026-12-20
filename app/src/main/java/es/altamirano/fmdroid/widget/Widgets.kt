@@ -57,6 +57,7 @@ import androidx.glance.text.TextStyle
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import es.altamirano.fmdroid.R
+import es.altamirano.fmdroid.data.DEFAULT_STATIONS
 import es.altamirano.fmdroid.fm
 import es.altamirano.fmdroid.playback.LAST_STATION
 import es.altamirano.fmdroid.playback.PREFS
@@ -71,6 +72,35 @@ import kotlinx.coroutines.withContext
 /** Los colores de la app también en los widgets, claros y oscuros, como `WidgetTheme.swift`. */
 private val FmWidgetColors = ColorProviders(light = LightScheme, dark = DarkScheme)
 
+/**
+ * Lo que enseñan «Emisora» y «Letra» en el selector de widgets del launcher: una canción de
+ * ejemplo (de dominio público y que no hay que traducir). Sin esto el selector sólo tiene el
+ * hueco de «cargando» y los widgets salían en blanco.
+ */
+private val PREVIEW_NOW = NowModel(
+    station = "FMDroid", track = "Ode an die Freude", artist = "Ludwig van Beethoven", playing = true,
+    previous = "Freude, schöner Götterfunken", current = "Tochter aus Elysium", next = "Wir betreten feuertrunken",
+)
+
+/**
+ * Registra las vistas previas en el sistema (Android 15 o posterior; antes no existe). El sistema
+ * limita las llamadas (un par por hora y widget), así que se hace una vez por versión instalada y
+ * se reintenta en otro arranque lo que no haya entrado.
+ */
+suspend fun publishWidgetPreviews(context: Context) {
+    if (android.os.Build.VERSION.SDK_INT < 35) return
+    val prefs = context.getSharedPreferences("widget_previews", Context.MODE_PRIVATE)
+    val version = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toInt()
+    val manager = androidx.glance.appwidget.GlanceAppWidgetManager(context)
+    listOf(NowPlayingWidgetReceiver::class, LyricsWidgetReceiver::class, StationsWidgetReceiver::class).forEach { r ->
+        val key = r.java.simpleName
+        if (prefs.getInt(key, 0) == version) return@forEach
+        val ok = runCatching { manager.setWidgetPreviews(r) }.getOrNull() ==
+            androidx.glance.appwidget.GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+        if (ok) prefs.edit().putInt(key, version).apply()
+    }
+}
+
 // --- «Emisora»: carátula, canción, la línea que suena y play/pausa -----------------------------
 
 class NowPlayingWidget : GlanceAppWidget() {
@@ -82,6 +112,10 @@ class NowPlayingWidget : GlanceAppWidget() {
             val m by feed.nowModel.collectAsState()
             GlanceTheme(colors = FmWidgetColors) { NowPlayingContent(m) }
         }
+    }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent { GlanceTheme(colors = FmWidgetColors) { NowPlayingContent(PREVIEW_NOW) } }
     }
 
     companion object {
@@ -134,6 +168,10 @@ class LyricsWidget : GlanceAppWidget() {
         }
     }
 
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent { GlanceTheme(colors = FmWidgetColors) { LyricsContent(PREVIEW_NOW) } }
+    }
+
     companion object {
         val SMALL = DpSize(180.dp, 60.dp)
         val MEDIUM = DpSize(250.dp, 140.dp)
@@ -178,6 +216,14 @@ class StationsWidget : GlanceAppWidget() {
             val m by feed.stationsModel.collectAsState()
             GlanceTheme(colors = FmWidgetColors) { StationsContent(m) }
         }
+    }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        // Las emisoras de quien lo mira si las hay (con sus logos); si no, las de partida.
+        val real = context.fm.widgets.stationsModel.value
+        val model = if (real.tiles.isNotEmpty()) real.copy(currentId = real.tiles.first().id)
+        else StationsModel(DEFAULT_STATIONS.take(8).map { StationTile(it.id, it.name, null) }, DEFAULT_STATIONS.first().id)
+        provideContent { GlanceTheme(colors = FmWidgetColors) { StationsContent(model) } }
     }
 }
 

@@ -80,4 +80,8 @@
     <string name="no_match_found">No song found</string>
     <string name="identify_failed">Couldn’t reach Shazam</string>
     <string name="identifying">Listening…</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="delete_station_confirm">Remove this station from your list?</string>
+    <string name="station_unreachable">This station can\'t be played right now</string>
 </resources>

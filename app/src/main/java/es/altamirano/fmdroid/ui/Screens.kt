@@ -317,6 +317,7 @@ private fun StationsScreen(
     var editing by remember { mutableStateOf<Station?>(null) }
     var adding by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<Station?>(null) }
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
@@ -365,16 +366,30 @@ private fun StationsScreen(
                     playing = now.connection == Connection.PLAYING,
                     onTap = { player.play(s); onPlayed() },
                     onEdit = { editing = s },
-                    onDelete = {
-                        if (now.station?.id == s.id) player.stop()
-                        store.remove(s.id)
-                    })
+                    onDelete = { deleting = s },
+                    onMoveUp = if (i > 0) ({ store.move(i, i - 1) }) else null,
+                    onMoveDown = if (i < stations.lastIndex) ({ store.move(i, i + 1) }) else null)
                 if (i < stations.lastIndex) HorizontalDivider(Modifier.padding(start = 82.dp),
                     color = MaterialTheme.colorScheme.outlineVariant)
             }
         } }
     }
 
+    deleting?.let { s ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(s.name) },
+            text = { Text(stringResource(R.string.delete_station_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (now.station?.id == s.id) player.stop()
+                    store.remove(s.id)
+                    deleting = null
+                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     if (adding) StationDialog(null, onDismiss = { adding = false }) { store.add(it); adding = false }
     editing?.let { s -> StationDialog(s, onDismiss = { editing = null }) { store.update(it); editing = null } }
 }
@@ -400,6 +415,7 @@ private fun StationDetail(station: Station) {
 private fun StationRow(
     station: Station, active: Boolean, playing: Boolean,
     onTap: () -> Unit, onEdit: (() -> Unit)? = null, onDelete: (() -> Unit)? = null,
+    onMoveUp: (() -> Unit)? = null, onMoveDown: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -424,6 +440,8 @@ private fun StationRow(
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.play)) }, onClick = { menu = false; onTap() })
             onEdit?.let { DropdownMenuItem(text = { Text(stringResource(R.string.edit_station)) }, onClick = { menu = false; it() }) }
+            onMoveUp?.let { DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) }, onClick = { menu = false; it() }) }
+            onMoveDown?.let { DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) }, onClick = { menu = false; it() }) }
             onDelete?.let {
                 DropdownMenuItem(text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                     onClick = { menu = false; it() })

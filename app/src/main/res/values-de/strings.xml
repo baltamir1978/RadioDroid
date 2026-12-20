@@ -79,4 +79,8 @@
     <string name="no_match_found">Kein Song gefunden</string>
     <string name="identify_failed">Shazam nicht erreichbar</string>
     <string name="identifying">Hört zu…</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="delete_station_confirm">Diesen Sender aus deiner Liste entfernen?</string>
+    <string name="station_unreachable">Dieser Sender kann gerade nicht abgespielt werden</string>
 </resources>

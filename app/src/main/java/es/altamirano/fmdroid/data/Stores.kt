@@ -38,6 +38,8 @@ val AppJson = Json {
 /** Un JSON en `filesDir`, escrito de golpe (a un temporal y renombrado) para no dejarlo a medias. */
 class JsonFile<T>(private val file: File, private val serializer: KSerializer<T>, private val scope: CoroutineScope) {
     private val lock = Mutex()
+    /** Lo último que se pidió guardar: las escrituras pueden adelantarse unas a otras, y gana esto. */
+    private val latest = java.util.concurrent.atomic.AtomicReference<T?>(null)
 
     fun exists() = file.exists()
 
@@ -48,10 +50,14 @@ class JsonFile<T>(private val file: File, private val serializer: KSerializer<T>
     }
 
     fun write(value: T) {
+        latest.set(value)
         scope.launch(Dispatchers.IO) {
             lock.withLock {
+                // Dos escrituras seguidas no tienen por qué coger el cerrojo en orden: se escribe
+                // siempre lo último pedido, y la que llega tarde no tiene ya nada que hacer.
+                val pending = latest.getAndSet(null) ?: return@withLock
                 val tmp = File(file.parentFile, file.name + ".tmp")
-                tmp.writeText(AppJson.encodeToString(serializer, value))
+                tmp.writeText(AppJson.encodeToString(serializer, pending))
                 tmp.renameTo(file)
             }
         }
@@ -77,25 +83,33 @@ data class Station(
             .filter { it.isNotBlank() }.joinToString(" · ")
 }
 
+/**
+ * Una emisora de la lista de partida, con un id que sale de su URL: el id al azar cambiaba en
+ * cada arranque mientras la lista no se guardaba, y la «última emisora» no se encontraba.
+ */
+private fun builtIn(name: String, streamURL: String, logoURL: String?, country: String?, genre: String?) =
+    Station(name, streamURL, logoURL, country, genre,
+        id = UUID.nameUUIDFromBytes(streamURL.toByteArray()).toString().uppercase())
+
 /** La misma lista de partida que RadioApp, MacRadio y LinRadio. */
 val DEFAULT_STATIONS = listOf(
-    Station("Vive Segovia", "https://streaming.viveradio.es/vivesegovia",
+    builtIn("Vive Segovia", "https://streaming.viveradio.es/vivesegovia",
         "https://www.viveradio.es/dist/images/favicons/apple-touch-icon.webp", "ES", "Regional"),
-    Station("Cassette FM", "https://stream.costafm.es/listen/cassettefm_-_em/radio.mp3",
+    builtIn("Cassette FM", "https://stream.costafm.es/listen/cassettefm_-_em/radio.mp3",
         "https://media.emisorasmusicales.net/wp-content/uploads/2021/05/11022133/Cassette.png", "ES", "Pop"),
-    Station("Cadena 100", "https://cadena100-cope-rrcast.flumotion.com/cope/cadena100-low.mp3",
+    builtIn("Cadena 100", "https://cadena100-cope-rrcast.flumotion.com/cope/cadena100-low.mp3",
         "https://www.cadena100.es/estaticos/apple-touch-icon-192x192.png", "ES", "Pop"),
-    Station("Kiss FM", "https://bbkissfm.kissfmradio.cires21.com/bbkissfm.mp3",
+    builtIn("Kiss FM", "https://bbkissfm.kissfmradio.cires21.com/bbkissfm.mp3",
         "https://www.kissfm.es/wp-content/uploads/2024/10/Logo-KISS-FM_Negativo-Color.png", "ES", "Dance"),
-    Station("La Indie", "https://stream.emisorasmusicales.net/listen/la_indie/laindie.mp3",
+    builtIn("La Indie", "https://stream.emisorasmusicales.net/listen/la_indie/laindie.mp3",
         "https://media.emisorasmusicales.net/wp-content/uploads/2020/04/11023707/LA-INDIE.png", "ES", "Indie"),
-    Station("Los 40 Classic",
+    builtIn("Los 40 Classic",
         "http://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3",
         "https://los40es00.epimg.net/iconos/v1.x/v1.0/promos/promo_og_los40.png", "ES", "Pop"),
-    Station("SER Oriente",
+    builtIn("SER Oriente",
         "https://playerservices.streamtheworld.com/api/livestream-redirect/SER_ASO_ORIENTE.mp3",
         "https://cadenaser00.epimg.net/favicon.png", "ES", "Talk"),
-    Station("COPE Madrid", "https://flucast09-h-cloud.flumotion.com/cope/madrid.mp3",
+    builtIn("COPE Madrid", "https://flucast09-h-cloud.flumotion.com/cope/madrid.mp3",
         "https://www.cope.es/estaticos/apple-touch-icon-192x192.png", "ES", "Talk"),
 )
 
