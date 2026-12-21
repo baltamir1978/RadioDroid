@@ -83,4 +83,7 @@
     <string name="move_down">Descendre</string>
     <string name="delete_station_confirm">Retirer cette station de votre liste ?</string>
     <string name="station_unreachable">Cette station ne peut pas être lue pour l\'instant</string>
+    <string name="sleep_timer">Minuterie d\'arrêt</string>
+    <string name="sleep_timer_left">S\'arrête dans %d min</string>
+    <string name="sleep_timer_off">Désactiver la minuterie</string>
 </resources>

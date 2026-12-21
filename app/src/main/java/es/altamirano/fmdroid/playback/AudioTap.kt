@@ -52,8 +52,19 @@ class AudioTap(private val streamNow: () -> Double) : TeeAudioProcessor.AudioBuf
         write = 0
     }
 
+    /**
+     * Guardar el audio o no. Apagado no se remuestrea nada (es trabajo por cada muestra, todo el
+     * rato que suena la radio) y se tira lo guardado: al volver a encender se empieza de cero, sin
+     * mezclar audio de antes y de después.
+     */
+    @Volatile var enabled = true
+
     @Synchronized
     override fun handleBuffer(buffer: ByteBuffer) {
+        if (!enabled) {
+            if (count != 0) { count = 0; write = 0; phase = 0.0; previous = 0.0 }
+            return
+        }
         val b = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
         val bytesPerSample = when (encoding) {
             C.ENCODING_PCM_16BIT -> 2

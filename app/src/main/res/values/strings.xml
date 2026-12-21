@@ -84,4 +84,8 @@
     <string name="move_down">Move down</string>
     <string name="delete_station_confirm">Remove this station from your list?</string>
     <string name="station_unreachable">This station can\'t be played right now</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_left">Stops in %d min</string>
+    <string name="sleep_timer_off">Turn off the timer</string>
+    <string name="minutes_n" translatable="false">%d min</string>
 </resources>

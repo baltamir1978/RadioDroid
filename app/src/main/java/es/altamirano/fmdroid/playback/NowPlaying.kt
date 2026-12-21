@@ -149,6 +149,10 @@ class NowPlaying(
         scope.launch {
             while (true) {
                 delay(1000)
+                // El audio sólo se guarda (y se remuestrea) si alguien puede preguntar a Shazam: la
+                // app a la vista, una emisora sin títulos o una identificación en marcha. Con la
+                // pantalla apagada y títulos de la emisora, que es lo normal, se ahorra ese trabajo.
+                tap?.enabled = foreground || shazamOnly(_state.value) || identifyJob?.isActive == true
                 if (wantsAutoIdentify()) identify(manual = false)
             }
         }
@@ -223,13 +227,20 @@ class NowPlaying(
                 lyrics = LyricsState.Loading, clock = clock, identifyMessage = null)
         }
         job?.cancel()
-        job = scope.launch { lookUp(title, historyId, station) }
+        job = scope.launch { lookUp(title, historyId, station, whole = Titles.unsplit(raw)) }
     }
 
-    private suspend fun lookUp(heard: StreamTitle, historyId: String?, station: Station, artwork: Boolean = true) {
+    private suspend fun lookUp(heard: StreamTitle, historyId: String?, station: Station, artwork: Boolean = true,
+                               whole: StreamTitle? = null) {
         var title = heard
         if (artwork) {
-            val (_, art) = ITunes.artwork(title.track, title.artist)
+            var (_, art) = ITunes.artwork(title.track, title.artist)
+            // Partido por un guion sin espacios y la tienda no lo conoce así: quizá el guion era del
+            // título («Anti-Hero»). Si entero sí existe, vale entero, con el artista de la tienda.
+            if (art?.imageUrl == null && whole != null) {
+                val found = ITunes.artwork(whole.track, null).second
+                if (found?.imageUrl != null) { art = found; title = StreamTitle(whole.track, found.artist) }
+            }
             if (art != null) {
                 // Cassette FM manda «Título - Artista»: iTunes lo delata.
                 if (Titles.isSwapped(title, art.artist)) title = title.swapped()
@@ -306,6 +317,7 @@ class NowPlaying(
         if (identifyJob?.isActive == true) return
         val tap = tap ?: return
         val station = _state.value.station ?: return
+        tap.enabled = true   // pedido a mano con el audio sin guardar: se empieza ya y se espera abajo
         identifyJob = scope.launch {
             _state.update { it.copy(identifying = true, identifyMessage = null) }
             try {

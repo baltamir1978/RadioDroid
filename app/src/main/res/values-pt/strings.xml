@@ -83,4 +83,7 @@
     <string name="move_down">Descer</string>
     <string name="delete_station_confirm">Remover esta emissora da sua lista?</string>
     <string name="station_unreachable">Não é possível reproduzir esta emissora agora</string>
+    <string name="sleep_timer">Temporizador</string>
+    <string name="sleep_timer_left">Desliga em %d min</string>
+    <string name="sleep_timer_off">Desativar o temporizador</string>
 </resources>

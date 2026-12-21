@@ -83,4 +83,7 @@
     <string name="move_down">Bajar</string>
     <string name="delete_station_confirm">¿Quitar esta emisora de tu lista?</string>
     <string name="station_unreachable">Esta emisora no se puede reproducir ahora</string>
+    <string name="sleep_timer">Temporizador de apagado</string>
+    <string name="sleep_timer_left">Se apaga en %d min</string>
+    <string name="sleep_timer_off">Quitar el temporizador</string>
 </resources>

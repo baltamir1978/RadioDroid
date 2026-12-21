@@ -83,4 +83,7 @@
     <string name="move_down">Nach unten</string>
     <string name="delete_station_confirm">Diesen Sender aus deiner Liste entfernen?</string>
     <string name="station_unreachable">Dieser Sender kann gerade nicht abgespielt werden</string>
+    <string name="sleep_timer">Sleeptimer</string>
+    <string name="sleep_timer_left">Stoppt in %d Min.</string>
+    <string name="sleep_timer_off">Timer ausschalten</string>
 </resources>

@@ -19,6 +19,12 @@ class TitlesTest {
     @Test fun bareHyphenSplitsWhenNoSpacedOne() =
         assertEquals(StreamTitle("Song", "Artist"), Titles.parse("Artist-Song"))
 
+    @Test fun aBareHyphenMayBelongToTheTitle() {
+        assertEquals(StreamTitle("Anti-Hero", null), Titles.unsplit("Anti-Hero"))
+        assertNull(Titles.unsplit("Taylor Swift - Anti-Hero"))
+        assertNull(Titles.unsplit("Sin guion"))
+    }
+
     @Test fun rotationCodesAreNotSongs() = assertNull(Titles.parse("0042 1234"))
 
     @Test fun stationSloganIsNotASong() =

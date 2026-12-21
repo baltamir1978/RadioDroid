@@ -47,6 +47,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -198,6 +199,15 @@ class RadioService : MediaLibraryService() {
             .build()
 
         // La canción que suena, a la pantalla de bloqueo, la notificación y el coche.
+        // El temporizador de apagado: a su hora, pausa. Cambiarlo o quitarlo anula la espera anterior.
+        scope.launch {
+            SleepTimer.endsAt.collectLatest { end ->
+                if (end == null) return@collectLatest
+                kotlinx.coroutines.delay((end - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
+                player.pause()
+                SleepTimer.cancel()
+            }
+        }
         scope.launch {
             now.state.map { it.station to it.song }.distinctUntilChanged().collect { (station, song) ->
                 if (station != null) showSong(station, song)
@@ -282,6 +292,17 @@ class RadioService : MediaLibraryService() {
                     entry.title?.let { now.onStreamTitle(it, streamTime()) }
                 }
             }
+            // Las emisoras en HLS no mandan ICY: el título va en etiquetas ID3 dentro del audio
+            // (TIT2 el título, TPE1 el artista). Se pasa con la misma forma «Artista - Título».
+            var title: String? = null
+            var artist: String? = null
+            for (i in 0 until metadata.length()) {
+                val frame = metadata[i] as? androidx.media3.extractor.metadata.id3.TextInformationFrame ?: continue
+                val text = frame.values.firstOrNull()?.trim().orEmpty()
+                if (text.isEmpty()) continue
+                when (frame.id) { "TIT2" -> title = text; "TPE1" -> artist = text }
+            }
+            title?.let { t -> now.onStreamTitle(if (artist != null) "$artist - $t" else t, streamTime()) }
         }
 
         override fun onPlaybackStateChanged(state: Int) {

@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -225,6 +226,7 @@ private fun PlayerColumn(
             BigPlayButton(now, player)
             IdentifyButton(now)
         }
+        SleepTimerButton()
         // Sólo se dice que no se encontró si no hay otra cosa: con el título de la emisora sobraría.
         val message = now.identifyMessage
         if (message != null && now.song == null) {
@@ -252,6 +254,39 @@ private fun FavoriteButton(historyId: String?) {
         modifier = Modifier.size(36.dp).semantics { selected = favorite }) {
         Icon(if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(R.string.favorite),
             tint = if (favorite) colors.primary else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** El temporizador de apagado: un menú con los minutos; puesto, dice cuánto queda y deja quitarlo. */
+@Composable
+private fun SleepTimerButton() {
+    val endsAt by es.altamirano.fmdroid.playback.SleepTimer.endsAt.collectAsStateWithLifecycle()
+    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // Los minutos que quedan, al día mientras se mira.
+    var left by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Int?>(null) }
+    androidx.compose.runtime.LaunchedEffect(endsAt) {
+        while (true) {
+            left = es.altamirano.fmdroid.playback.SleepTimer.minutesLeft(endsAt)
+            if (endsAt == null) break
+            kotlinx.coroutines.delay(10_000)
+        }
+    }
+    val colors = MaterialTheme.colorScheme
+    Box {
+        TextButton(onClick = { menu = true }, modifier = Modifier.padding(top = 8.dp)) {
+            Icon(Icons.Filled.Bedtime, null, Modifier.size(18.dp), tint = if (left != null) colors.primary else colors.onSurfaceVariant)
+            Spacer(Modifier.width(6.dp))
+            Text(left?.let { stringResource(R.string.sleep_timer_left, it) } ?: stringResource(R.string.sleep_timer),
+                color = if (left != null) colors.primary else colors.onSurfaceVariant, fontWeight = FontWeight.Medium)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            es.altamirano.fmdroid.playback.SleepTimer.OPTIONS.forEach { m ->
+                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.minutes_n, m)) },
+                    onClick = { menu = false; es.altamirano.fmdroid.playback.SleepTimer.set(m) })
+            }
+            if (endsAt != null) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.sleep_timer_off)) },
+                onClick = { menu = false; es.altamirano.fmdroid.playback.SleepTimer.cancel() })
+        }
     }
 }
 

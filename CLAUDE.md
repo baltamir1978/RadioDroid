@@ -11,7 +11,13 @@ Tiene que funcionar en **GrapheneOS**, sin Google Play. Todo lo de esta app func
 **Android Auto**, que en GrapheneOS necesita Google Play aislado y la app de Android Auto
 instalados. Si no están, el resto de la app no debe notarlo.
 
-## Estado (20-dic-2026)
+## Estado (21-dic-2026)
+
+**0.3.16 (21-dic-2026; sin probar en el móvil ni en el coche): lo que quedó pendiente de la revisión.**
+- **Temporizador de apagado** (`playback/SleepTimer.kt`): botón bajo los controles de la pantalla de reproducción, con 15, 30, 45, 60 y 90 min; puesto, dice lo que queda y deja quitarlo. A su hora `RadioService` pone la radio en pausa. Vive en el proceso, no se guarda.
+- **Títulos en emisoras HLS**: además de ICY, `onMetadata` lee las etiquetas ID3 (`TIT2` título, `TPE1` artista) y las pasa como «Artista - Título». Sin probar con una emisora HLS de verdad.
+- **«Anti-Hero»**: un título partido por un guion sin espacios se prueba también entero (`Titles.unsplit`) cuando la tienda no conoce lo partido; si entero existe, vale entero con el artista de la tienda. «Artista-Canción» sigue partiéndose como antes.
+- **`AudioTap` sólo trabaja cuando hace falta** (`enabled`): con la app a la vista, en una emisora sin títulos o identificando. Con la pantalla apagada y una emisora con títulos ya no remuestrea el audio todo el rato. Consecuencia: «Identificar canción» pedido en ese estado (coche, notificación) tarda unos 8 s más, lo que tarda en reunir audio.
 
 **0.3.15 (20-dic-2026; sin probar en el móvil ni en el coche): arreglos de la revisión general del código.**
 - **Vistas previas de los widgets: en el selector del launcher salían en blanco porque sólo tenían el hueco de «cargando». Cada widget da ahora un `providePreview` con datos de ejemplo y `publishWidgetPreviews` lo registra con `setWidgetPreviews` (Android 15 o posterior; una vez por versión, y lo que el sistema no admita por su límite se reintenta en otro arranque).** La de «Emisoras» usa las emisoras de quien lo mira si ya están cargadas.

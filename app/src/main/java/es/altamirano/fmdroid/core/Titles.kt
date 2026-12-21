@@ -90,6 +90,17 @@ object Titles {
         return if (announcesStation(title, station)) null else title
     }
 
+    /**
+     * El título entero como canción, si [parse] lo ha partido por un guion sin espacios: «Anti-Hero»
+     * sale como artista «Anti» y canción «Hero», y no hay forma de distinguirlo de «Artista-Canción»
+     * mirando sólo el texto. Quien busca la carátula prueba con esto si lo partido no existe.
+     * null si lleva « - » (ahí el corte es seguro) o no hay guion.
+     */
+    fun unsplit(raw: String): StreamTitle? {
+        val cleaned = stripCueMarks(decodeEntities(raw)).trim()
+        return if (" - " in cleaned || "-" !in cleaned || !isMeaningful(cleaned)) null else StreamTitle(cleaned, null)
+    }
+
     /** Laxa: «Miedo (Directo)» de la emisora es el «Miedo» de Shazam. */
     fun sameSong(a: String, b: String): Boolean {
         val x = compact(a)
