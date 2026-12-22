@@ -14,8 +14,8 @@ android {
         applicationId = "es.altamirano.fmdroid"
         minSdk = 31          // Android 12
         targetSdk = 36
-        versionCode = 20
-        versionName = "0.3.16"
+        versionCode = 21
+        versionName = "0.3.17"
     }
 
     // La clave de release vive fuera del repositorio (ver Tools/instalar-entorno.sh y CLAUDE.md).
