@@ -43,6 +43,10 @@ El APK firmado de la última versión está en **[Releases](../../releases/lates
 - **De viva voz** («pon Radio 3» al asistente o en Android Auto): suena la emisora que mejor casa.
 - Español, inglés, alemán, francés y portugués. Sin cuentas ni analítica.
 
+## Compatible con Jarvis
+
+La app tiene una puerta para [Jarvis](https://github.com/baltamir1978/droid-common) (un asistente personal): desde él se puede poner una emisora, buscarla, guardarla, saber qué suena y su letra, pausar o programar el apagado. Es un proveedor de contenido (`JarvisDoor`, sobre `JarvisLink` de droid-common) que sólo contesta a la app del asistente, comprobando su firma; sin ella instalada no hace nada.
+
 ## Pila
 
 Kotlin + Jetpack Compose, Media3 (ExoPlayer), Jetpack Glance. Para **Android 12 o posterior**,
