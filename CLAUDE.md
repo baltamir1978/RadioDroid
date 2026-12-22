@@ -13,6 +13,13 @@ instalados. Si no están, el resto de la app no debe notarlo.
 
 ## Estado (21-dic-2026)
 
+**0.3.17 (22-dic-2026; probado en el emulador, no en el móvil): la puerta para Jarvis.** `JarvisDoor`
+(`droid-common/JarvisLink`, proveedor `es.altamirano.fmdroid.jarvis`) deja que la app del asistente maneje la
+radio: `emisoras`, `poner` (primero entre las guardadas con `matchStation`, si no en RadioBrowser), `buscar`,
+`guardar`, `sonando`, `letra`, `control`, `apagado` e `historial`. Reproduce con un `PlayerController` propio
+en el hilo principal. **Toda función nueva debe tener su orden ahí.** En el emulador «poner Radio 3» conecta y
+saca la canción; el estado sale «en pausa» porque el emulador va sin audio (sin comprobar en un móvil).
+
 **0.3.16 (21-dic-2026; sin probar en el móvil ni en el coche): lo que quedó pendiente de la revisión.**
 - **Temporizador de apagado** (`playback/SleepTimer.kt`): botón bajo los controles de la pantalla de reproducción, con 15, 30, 45, 60 y 90 min; puesto, dice lo que queda y deja quitarlo. A su hora `RadioService` pone la radio en pausa. Vive en el proceso, no se guarda.
 - **Títulos en emisoras HLS**: además de ICY, `onMetadata` lee las etiquetas ID3 (`TIT2` título, `TPE1` artista) y las pasa como «Artista - Título». Sin probar con una emisora HLS de verdad.

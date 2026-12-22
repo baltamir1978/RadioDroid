@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -80,5 +81,11 @@
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
+        <!-- La puerta para Jarvis, el asistente («pon Radio 3», «¿qué suena?»): droid-common/JarvisLink, que sólo
+             contesta a la app de Jarvis comprobando su firma -->
+        <provider android:name=".JarvisDoor" android:authorities="${applicationId}.jarvis" android:exported="true"
+            tools:ignore="ExportedContentProvider">
+            <intent-filter><action android:name="es.altamirano.jarvis.SKILL" /></intent-filter>
+        </provider>
     </application>
 </manifest>
